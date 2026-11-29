@@ -1,0 +1,5 @@
+.vagrant/
+*.log
+*.retry
+**/vault.yml
+.DS_Store
