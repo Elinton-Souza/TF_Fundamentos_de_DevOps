@@ -1,0 +1,6 @@
+---
+- name: Configurar servidor de aplicacao
+  hosts: apps
+  become: yes
+  roles:
+    - webserver

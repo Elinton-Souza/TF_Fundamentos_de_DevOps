@@ -3,3 +3,4 @@
 *.retry
 **/vault.yml
 .DS_Store
+ansible/.vault_pass.txt

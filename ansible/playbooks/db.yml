@@ -1,0 +1,6 @@
+---
+- name: Configurar servidor de banco de dados
+  hosts: dbs
+  become: yes
+  roles:
+    - mariadb
