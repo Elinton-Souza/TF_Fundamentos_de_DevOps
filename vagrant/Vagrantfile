@@ -1,5 +1,6 @@
 Vagrant.configure("2") do |config|
   config.vm.box = "generic/rocky9"
+  control_node_pubkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIIkRlLM2orJyb/LF0V49CCvVZfrPzlM1YFCPs3JeMhA control-node"
 
   machines = {
     "control-node" => { ip: "192.168.56.10", memory: 2048, cpus: 2 },
@@ -20,6 +21,24 @@ Vagrant.configure("2") do |config|
         v.name = name
         v.memory = opts[:memory]
         v.cpus = opts[:cpus]
+      end
+
+      if name == "control-node"
+        node.vm.synced_folder "../ansible", "/ansible"
+        node.vm.provision "shell", inline: <<-SHELL
+          dnf install -y epel-release
+          dnf install -y ansible git
+          sudo -u vagrant bash -c 'test -f /home/vagrant/.ssh/id_ed25519 || ssh-keygen -t ed25519 -N "" -f /home/vagrant/.ssh/id_ed25519 -C "control-node"'
+        SHELL
+      end
+
+      if ["app01", "db01"].include?(name)
+        node.vm.provision "shell", inline: <<-SHELL
+          sudo -u vagrant bash -c 'mkdir -p /home/vagrant/.ssh && chmod 700 /home/vagrant/.ssh'
+          grep -qxF "#{control_node_pubkey}" /home/vagrant/.ssh/authorized_keys 2>/dev/null || echo "#{control_node_pubkey}" >> /home/vagrant/.ssh/authorized_keys
+          chmod 600 /home/vagrant/.ssh/authorized_keys
+          chown -R vagrant:vagrant /home/vagrant/.ssh
+        SHELL
       end
     end
   end
