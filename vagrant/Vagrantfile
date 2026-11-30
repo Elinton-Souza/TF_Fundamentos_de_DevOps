@@ -40,6 +40,10 @@ Vagrant.configure("2") do |config|
           chown -R vagrant:vagrant /home/vagrant/.ssh
         SHELL
       end
+
+      if name == "sonarqube"
+        node.vm.synced_folder "../sonarqube-app", "/sonarqube-app"
+      end
     end
   end
 end
